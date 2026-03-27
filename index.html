@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Riya Jaggi | Creative Developer</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+
+    <div class="aurora-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+
+    <nav id="navbar" class="frosted-nav">
+        <div class="logo">RIYA<span class="dot">.</span></div>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#expertise">Expertise</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header id="home">
+        <div class="hero-content" data-aos="fade-up" data-aos-duration="1500">
+            <p class="greeting" id="dynamic-greeting">Hello, I'm</p>
+            <h1>Riya Jaggi</h1>
+            <h2 class="subtitle">Crafting Digital Elegance</h2>
+            <p class="bio">I blend strategic design with flawless engineering to build web experiences that are as beautiful as they are functional.</p>
+            <a href="#contact" class="btn btn-rose">Let's Collaborate</a>
+        </div>
+    </header>
+
+    <section id="expertise" class="section">
+        <div class="container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>Areas of Expertise</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <div class="expertise-grid" id="glass-grid">
+                <div class="glass-card interactive-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <h3>Frontend Development</h3>
+                        <p>Building responsive, accessible, and highly interactive user interfaces using modern frameworks like React and Vue.</p>
+                    </div>
+                </div>
+                <div class="glass-card interactive-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <h3>UI/UX Architecture</h3>
+                        <p>Translating complex user flows into intuitive, elegant wireframes and high-fidelity interactive prototypes.</p>
+                    </div>
+                </div>
+                <div class="glass-card interactive-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="card-glow"></div>
+                    <div class="card-content">
+                        <h3>Creative Coding</h3>
+                        <p>Implementing bespoke WebGL graphics, micro-interactions, and fluid CSS animations that elevate the user experience.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section">
+        <div class="container contact-container">
+            <div class="section-header" data-aos="fade-up">
+                <h2>Start a Conversation</h2>
+                <div class="divider"></div>
+            </div>
+            
+            <div class="glass-card form-wrapper interactive-card" data-aos="zoom-in" data-aos-delay="150">
+                <div class="card-glow"></div>
+                <form id="contactForm" class="card-content">
+                    <div class="input-row">
+                        <input type="text" id="name" placeholder="Your Name" required>
+                        <input type="email" id="email" placeholder="Your Email" required>
+                    </div>
+                    <textarea id="message" rows="5" placeholder="How can I help you?" required></textarea>
+                    <button type="submit" id="submitBtn" class="btn btn-rose w-100">Send Message</button>
+                    <p id="responseMsg" class="response-msg"></p>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>
+        // Initialize Smooth Scroll Animations
+        AOS.init({ duration: 1000, once: true, offset: 50 });
+
+        // Navbar Blur Effect on Scroll
+        window.addEventListener('scroll', () => {
+            const nav = document.getElementById('navbar');
+            if (window.scrollY > 50) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        });
+
+        // Ethereal Soft Glow Tracking Effect for Glass Cards
+        const interactiveCards = document.querySelectorAll('.interactive-card');
+        interactiveCards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const glow = card.querySelector('.card-glow');
+                if(glow) {
+                    glow.style.background = `radial-gradient(circle at ${x}px ${y}px, rgba(244, 162, 152, 0.15), transparent 60%)`;
+                }
+            });
+
+            card.addEventListener('mouseleave', () => {
+                const glow = card.querySelector('.card-glow');
+                if(glow) glow.style.background = 'transparent';
+            });
+        });
+
+        // Form Transmission Logic
+        const contactForm = document.getElementById('contactForm');
+        if (contactForm) {
+            contactForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const btn = document.getElementById('submitBtn');
+                const msg = document.getElementById('responseMsg');
+                
+                btn.innerText = "Transmitting...";
+                btn.disabled = true;
+                msg.innerText = "";
+
+                const formData = {
+                    name: document.getElementById('name').value,
+                    email: document.getElementById('email').value,
+                    message: document.getElementById('message').value
+                };
+
+                try {
+                    const res = await fetch('/api/contact', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(formData)
+                    });
+                    
+                    if(res.ok) {
+                        msg.style.color = "#d9777f"; // Rose color
+                        msg.innerText = "✓ Message delivered securely.";
+                        contactForm.reset();
+                    } else throw new Error("Failed");
+                } catch (err) { 
+                    msg.style.color = "#e63946"; // Error red
+                    msg.innerText = "✕ Connection failed. Please try again.";
+                } finally {
+                    btn.innerText = "Send Message";
+                    btn.disabled = false;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
